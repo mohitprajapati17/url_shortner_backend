@@ -1,5 +1,6 @@
 package com.url_shortner.Model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -15,6 +16,7 @@ public class ClickEvent {
 
     @ManyToOne
     @JoinColumn(name="urlMapping_id")
+    @JsonIgnore   // prevent recursive serialization
     private UrlMapping urlMapping;
 
 

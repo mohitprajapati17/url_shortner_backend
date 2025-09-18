@@ -11,9 +11,9 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.*;
-
+@RequestMapping("/api/auth")
 @RestController
-@CrossOrigin("*")
+//@CrossOrigin("*")
 public class UserController {
 
     @Autowired
@@ -25,13 +25,13 @@ public class UserController {
     @Autowired
     public UserService userService;
 
-    @PostMapping("register")
+    @PostMapping("public/register")
     public Users register(@RequestBody Users users){
         return userService.save(users);
 
     }
 
-    @PostMapping("login")
+    @PostMapping("public/login")
     public String login(@RequestBody Users users){
 
         try{

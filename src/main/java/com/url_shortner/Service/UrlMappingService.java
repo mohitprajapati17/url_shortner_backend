@@ -1,5 +1,6 @@
 package com.url_shortner.Service;
 
+import com.url_shortner.ClickEventDTO;
 import com.url_shortner.Model.ClickEvent;
 import com.url_shortner.Model.UrlMapping;
 import com.url_shortner.Model.Users;
@@ -53,13 +54,23 @@ public class UrlMappingService {
         return urlMappingRepository.findByUser(users);
     }
 
-    public List<ClickEvent> getClickEventsByDate(String shortUrl, LocalDateTime start, LocalDateTime end) {
+    public List<ClickEventDTO> getClickEventsByDate(String shortUrl, LocalDateTime start, LocalDateTime end) {
         UrlMapping urlMapping=urlMappingRepository.findByShortUrl(shortUrl);
 
         if (urlMapping != null) {
-            return clickEventRepo.findByUrlMappingAndClickDateBetween(urlMapping, start, end);
+            return clickEventRepo.findByUrlMappingAndClickDateBetween(urlMapping, start, end).stream()
+                    .collect(Collectors.groupingBy(click -> click.getClickDate().toLocalDate(), Collectors.counting()))
+                    .entrySet().stream()
+                    .map(entry -> {
+                        ClickEventDTO clickEventDTO = new ClickEventDTO();
+                        clickEventDTO.setClickDate(entry.getKey());
+                        clickEventDTO.setCount(entry.getValue());
+                        return clickEventDTO;
+                    })
+                    .collect(Collectors.toList());
         }
-        return Collections.emptyList();
+        return null;
+
     }
 
     public Map<LocalDate, Long> getTotalClicksByUserAndDate(Users user, LocalDate start, LocalDate end) {

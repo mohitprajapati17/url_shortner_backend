@@ -1,6 +1,7 @@
 package com.url_shortner.Controller;
 
 
+import com.url_shortner.ClickEventDTO;
 import com.url_shortner.Model.ClickEvent;
 import com.url_shortner.Model.UrlMapping;
 import com.url_shortner.Model.Users;
@@ -16,6 +17,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
+@RequestMapping("/api/urls")
 
 @RestController
 public class UrlMappingController {
@@ -42,24 +44,29 @@ public class UrlMappingController {
 
     }
 
+    @GetMapping("Yes")
+    public  String yes(){
+        return "Yes";
+    }
+
     @GetMapping("/analytics/{shortUrl}")
-    public ResponseEntity<List<ClickEvent>> getUrlAnalytics(@PathVariable String shortUrl ,@RequestParam("startDate") String startDate,
+    public ResponseEntity<List<ClickEventDTO>> getUrlAnalytics(@PathVariable String shortUrl ,@RequestParam("startDate") String startDate,
                                                             @RequestParam("endDate") String endDate){
-        DateTimeFormatter dateTimeFormatter=DateTimeFormatter.ISO_DATE_TIME;
+        DateTimeFormatter dateTimeFormatter=DateTimeFormatter.ISO_LOCAL_DATE_TIME;
         LocalDateTime start=LocalDateTime.parse(startDate,dateTimeFormatter);
         LocalDateTime end=LocalDateTime.parse(endDate,dateTimeFormatter);
-        List<ClickEvent> clickEvents=urlMappingService.getClickEventsByDate(shortUrl,start,end);
+        List<ClickEventDTO> clickEvents=urlMappingService.getClickEventsByDate(shortUrl,start,end);
         return ResponseEntity.ok(clickEvents);
     }
 
-    @GetMapping("totalClicks")
+    @GetMapping("/totalClicks")
     public ResponseEntity<Map<LocalDate,Long>> getTotalClicksByDate(Principal principal,
                                                                     @RequestParam("startDate") String startDate,
                                                                     @RequestParam("endDate") String endDate){
-//        DateTimeFormatter dateTimeFormatter=DateTimeFormatter.ISO_DATE_TIME;
+        DateTimeFormatter dateTimeFormatter=DateTimeFormatter.ISO_LOCAL_DATE;
         Users user=userService.findByUsername(principal.getName());
-        LocalDate start = LocalDate.parse(startDate);
-        LocalDate end = LocalDate.parse(endDate);
+        LocalDate start = LocalDate.parse(startDate,dateTimeFormatter);
+        LocalDate end = LocalDate.parse(endDate,dateTimeFormatter);
         Map<LocalDate,Long> totalClicks=urlMappingService.getTotalClicksByUserAndDate(user, start, end);
         return ResponseEntity.ok(totalClicks);
     }
